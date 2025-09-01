@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:15
+    container_name: marcas_autos
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: AutosDB
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend_network
+
+  api:
+    build:
+        context: .
+        dockerfile: Dockerfile
+    container_name: marcas_autos_api
+    depends_on:
+      - db
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=AutosDB;Username=postgres;Password=123456"
+    ports:
+      - "5000:80"
+    networks:
+      - backend_network
+
+volumes:
+  postgres_data:
+
+networks:
+  backend_network:
+    driver: bridge
